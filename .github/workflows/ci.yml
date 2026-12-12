@@ -1,0 +1,36 @@
+name: CI
+
+# Type-check, test and build every pull request, so a broken build is caught
+# before it reaches main (where deploy.yml publishes to GitHub Pages).
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm test
+
+      # "build" runs tsc --noEmit first, so a type error fails the check.
+      - run: pnpm build
