@@ -172,7 +172,7 @@ select:focus-visible {
 #options-panel {
   inset: auto;
   margin: 0;
-  width: 240px;
+  width: 260px;
   max-width: calc(100vw - 16px);
   padding: 12px 14px;
   flex-direction: column;
@@ -186,6 +186,76 @@ select:focus-visible {
 
 #options-panel:popover-open {
   display: flex;
+}
+
+/* Phone layout: one row of controls, with the rest in the Menu panel. */
+.toolbar.compact {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 8px 10px;
+}
+
+.toolbar.compact h1 {
+  display: none;
+}
+
+.toolbar.compact #size {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 12em;
+}
+
+.toolbar.compact > .button,
+.toolbar.compact > select {
+  padding-inline: 10px;
+}
+
+.toolbar.compact #options {
+  min-width: 44px;
+  padding-inline: 10px;
+}
+
+.short-label {
+  display: none;
+}
+
+/* The narrowest phones: shorten "Choose image" so the size menu keeps room. */
+@media (max-width: 400px) {
+  .toolbar.compact .long-label {
+    display: none;
+  }
+
+  .toolbar.compact .short-label {
+    display: inline;
+  }
+}
+
+#options-panel {
+  overflow-y: auto;
+}
+
+#compact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--toolbar-border);
+}
+
+#compact-actions[hidden] {
+  display: none;
+}
+
+#compact-actions > .toggle {
+  flex-basis: 100%;
+}
+
+#compact-actions > .button {
+  flex: 1 1 auto;
+}
+
+#compact-actions > [hidden] {
+  display: none;
 }
 
 .option {
