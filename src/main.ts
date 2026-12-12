@@ -84,12 +84,49 @@ optionsPanel.addEventListener('beforetoggle', (e) => {
   optionsButton.setAttribute('aria-expanded', String(open));
   if (!open) return;
   const r = optionsButton.getBoundingClientRect();
-  const width = Math.min(optionsPanel.offsetWidth || 240, window.innerWidth - 2 * PANEL_MARGIN);
+  const width = Math.min(optionsPanel.offsetWidth || 260, window.innerWidth - 2 * PANEL_MARGIN);
   const left = Math.max(PANEL_MARGIN, Math.min(r.left, window.innerWidth - width - PANEL_MARGIN));
   optionsPanel.style.left = `${left}px`;
   optionsPanel.style.top = `${r.bottom + 6}px`;
+  optionsPanel.style.maxHeight = `${window.innerHeight - r.bottom - 6 - PANEL_MARGIN}px`;
 });
 window.addEventListener('resize', () => optionsPanel.hidePopover());
+
+// On a phone the full toolbar wraps to several rows and eats the table, so the
+// less frequent controls move into the Options panel (renamed "Menu") and the
+// bar keeps one row: fold, Choose image, size, Menu, then the status line.
+// The same elements are moved, so their listeners and state come along.
+const compactActions = document.querySelector<HTMLElement>('#compact-actions')!;
+const compactQuery = matchMedia('(max-width: 720px), (max-height: 500px)');
+const movable = [
+  rotateToggle.closest('label')!,
+  nextPictureButton,
+  recutButton,
+  shuffleButton,
+  edgesButton,
+  zoomResetButton.closest('.zoom')!,
+  helpButton,
+].map((el) => ({ el, spot: el.parentNode!.insertBefore(document.createComment(''), el) }));
+function applyCompact(compact: boolean): void {
+  optionsPanel.hidePopover();
+  toolbar.classList.toggle('compact', compact);
+  compactActions.hidden = !compact;
+  for (const { el, spot } of movable) {
+    if (compact) compactActions.append(el);
+    else spot.parentNode!.insertBefore(el, spot);
+  }
+  optionsButton.textContent = compact ? '☰' : 'Options ▾';
+  optionsButton.title = compact ? 'Menu' : '';
+  if (compact) optionsButton.ariaLabel = 'Menu';
+  else optionsButton.removeAttribute('aria-label');
+}
+applyCompact(compactQuery.matches);
+compactQuery.addEventListener('change', (e) => applyCompact(e.matches));
+// An action in the menu closes it; zoom buttons and toggles leave it open.
+compactActions.addEventListener('click', (e) => {
+  const button = (e.target as Element).closest('button');
+  if (button && !button.closest('.zoom')) optionsPanel.hidePopover();
+});
 
 helpButton.addEventListener('click', () => helpDialog.showModal());
 // Clicking the backdrop (outside the panel) closes it too.
